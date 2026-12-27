@@ -9,7 +9,7 @@ pub fn build(b: *std.Build) void {
     const stages = bios.buildBiosStages(b, arch_opt);
     const bios_bootloader = bios.buildBiosBootloader(
         b,
-        b.fmt("orsum-bios-{s}.img", .{@tagName(arch_opt)}),
+        b.fmt("maize-bios-{s}.img", .{@tagName(arch_opt)}),
         stages,
     );
 
