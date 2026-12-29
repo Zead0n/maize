@@ -6,6 +6,8 @@ const gdt = @import("common/gdt.zig");
 const vbe = @import("common/vbe.zig");
 const console = @import("console.zig");
 const color = @import("common/color.zig");
+const mem = @import("common/mem.zig");
+const real = @import("common/real.zig");
 
 const VgaColor = color.VgaColor;
 
@@ -125,6 +127,11 @@ fn secondStage(drive: u8) noreturn {
         @panic("Missing necessary CPU features.");
 
     term.clear();
+
+    const mm = mem.detectMemory() catch |err| @panic(@errorName(err));
+    for (mm) |area| {
+        term.printf("0x{X} | 0x{X}\n", .{ area.base, area.length });
+    }
 
     @panic("Entry 2");
 }

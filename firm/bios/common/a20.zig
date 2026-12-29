@@ -4,8 +4,8 @@ const real = @import("real.zig");
 pub fn enable() error{FailedA20}!void {
     if (check()) return;
 
-    const a20_thunk: real.Thunk = .{ .eax = 0x2401 };
-    _ = a20_thunk.int(0x15);
+    var a20_thunk: real.Thunk = .{ .eax = 0x2401 };
+    a20_thunk.int(0x15);
 
     if (check()) return;
 

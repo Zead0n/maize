@@ -1,3 +1,6 @@
+const real = @import("real.zig");
+const sys = @import("sys.zig");
+
 const MAX_E820_ENTRIES = 256;
 const MAGIC_SMAP = 0x534D4150;
 
@@ -32,19 +35,33 @@ pub fn detectMemory() SmapError![]SmapEntry {
     for (0..MAX_E820_ENTRIES) |i| {
         var entry: SmapEntry = undefined;
 
-        var signature: u32 = undefined;
-        var entry_size: u32 = undefined;
+        // var signature: u32 = undefined;
+        // var entry_size: u32 = undefined;
 
-        asm volatile ("int $0x15"
-            : [signature] "={eax}" (signature),
-              [ret_id] "={ebx}" (count_id),
-              [ret_size] "={ecx}" (entry_size),
-            : [func] "{eax}" (0xe820),
-              [id] "{ebx}" (count_id),
-              [size] "{ecx}" (24),
-              [magic] "{edx}" (MAGIC_SMAP),
-              [buffer] "{edi}" (&entry),
-        );
+        var thunk = real.Thunk{
+            .eax = 0xe820,
+            .ebx = count_id,
+            .ecx = 24,
+            .edx = MAGIC_SMAP,
+            .edi = sys.memOffset(&entry),
+            .es = sys.memSegment(&entry),
+        };
+        thunk.int(0x15);
+
+        const signature = thunk.eax;
+        const entry_size = thunk.ecx;
+        count_id = thunk.ebx;
+
+        // asm volatile ("int $0x15"
+        //     : [signature] "={eax}" (signature),
+        //       [ret_id] "={ebx}" (count_id),
+        //       [ret_size] "={ecx}" (entry_size),
+        //     : [func] "{eax}" (0xe820),
+        //       [id] "{ebx}" (count_id),
+        //       [size] "{ecx}" (24),
+        //       [magic] "{edx}" (MAGIC_SMAP),
+        //       [buffer] "{edi}" (&entry),
+        // );
 
         if (@as(u8, @truncate(signature >> 8)) == 0x86)
             return error.Unsupported;

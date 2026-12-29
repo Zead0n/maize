@@ -1,31 +1,22 @@
 .code32
-_esp:
-  .long 0
-_cr0:
-  .long 0
-_gdt:
-  .quad 0
-_idt:
-  .quad 0
-_rm_idt:
-  .word 0x3ff
-  .long 0
-
 .global realInt
 realInt:
-    movb 4(%esp), %al
-    movb %al, _int
+    movl 4(%esp), %eax
+    movl %eax, frame
+
+    movb 8(%esp), %al
+    movb %al, int_b
 
     pushf
     pusha
 
     movl %esp, %eax
-    movl %eax, _esp
+    movl %eax, s_esp
 
-    sgdt _gdt
-    sidt _idt
+    sgdt s_gdt
+    sidt s_idt
 
-    lidt _rm_idt
+    lidt rm_idt
 
     ljmp $0x18, $realInt.0
 .code16
@@ -38,7 +29,7 @@ realInt.0:
     movw %ax, %ss
 
     movl %cr0, %eax
-    movl %eax, _cr0
+    movl %eax, s_cr0
     and $0xfe, %al
     movl %eax, %cr0
 
@@ -51,7 +42,7 @@ realInt.1:
     mov %ax, %gs
     mov %ax, %ss
 
-    movl $(0x8000 - 64), %esp
+    movl frame, %esp
 
     pop %eax
     pop %ebx
@@ -65,7 +56,7 @@ realInt.1:
     sti
 
     .byte 0xcd
-_int:
+int_b:
     .byte 0
 
     cli
@@ -79,10 +70,10 @@ _int:
     push %ebx
     push %eax
 
-    lgdt _gdt
-    lidt _idt
+    lgdt s_gdt
+    lidt s_idt
 
-    movl _cr0, %eax
+    movl s_cr0, %eax
     movl %eax, %cr0
 
     ljmp $0x8, $realInt.2
@@ -95,9 +86,25 @@ realInt.2:
     movw %ax, %gs
     movw %ax, %ss
 
-    movl _esp, %esp
+    movl s_esp, %esp
 
     popa
     popf
 
     ret
+
+.align 16
+frame:
+  .long 0
+s_esp:
+  .long 0
+s_cr0:
+  .long 0
+s_gdt:
+  .quad 0
+s_idt:
+  .quad 0
+rm_idt:
+  .word 0x3ff
+  .long 0
+
