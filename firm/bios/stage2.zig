@@ -112,10 +112,10 @@ export fn _start() linksection(".text.entry") callconv(.naked) noreturn {
 }
 
 const REQUIRED_FEATURES: u32 =
-    @intFromEnum(cpu.Feature.fpu) |
-    @intFromEnum(cpu.Feature.pse) |
-    @intFromEnum(cpu.Feature.pge) |
-    @intFromEnum(cpu.Feature.fxsr);
+    @backingInt(cpu.Feature.fpu) |
+    @backingInt(cpu.Feature.pse) |
+    @backingInt(cpu.Feature.pge) |
+    @backingInt(cpu.Feature.fxsr);
 
 fn secondStage(drive: u8) callconv(.{ .x86_sysv = .{} }) noreturn {
     _ = drive;
