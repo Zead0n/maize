@@ -117,7 +117,7 @@ const REQUIRED_FEATURES: u32 =
     @backingInt(cpu.Feature.pge) |
     @backingInt(cpu.Feature.fxsr);
 
-fn secondStage(drive: u8) callconv(.{ .x86_sysv = .{} }) noreturn {
+fn secondStage(drive: u8) noreturn {
     _ = drive;
     a20.enable() catch @panic("Enabling A20 failed.");
 
