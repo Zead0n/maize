@@ -11,8 +11,6 @@ bpb_start:
 bpb_end:
 .org 0x5a, 0x00
 
-.extern drive
-
 .extern firstStage
 .type firstStage, @function
 after_bpb:
