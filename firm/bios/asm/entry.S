@@ -17,10 +17,10 @@ after_bpb:
     cli
 
     /* Initialize stack */
-    xor %ax, %ax
-    mov %ax, %ds
-    mov %ax, %es
-    mov %ax, %ss
+    xorw %ax, %ax
+    movw %ax, %ds
+    movw %ax, %es
+    movw %ax, %ss
     movw $0x7c00, %sp
 
     sti
