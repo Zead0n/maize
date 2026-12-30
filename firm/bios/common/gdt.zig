@@ -49,5 +49,5 @@ pub const Gdt = enum(u32) {
 };
 
 pub fn descriptorSegment(gdt: Gdt) u32 {
-    return @as(u32, @intFromEnum(gdt) * 0x8);
+    return @as(u32, @backingInt(gdt) * 0x8);
 }
