@@ -3,67 +3,13 @@ const core = @import("core");
 const a20 = @import("common/a20.zig");
 const cpu = @import("common/cpu.zig");
 const gdt = @import("common/gdt.zig");
-const vbe = @import("common/vbe.zig");
 const console = @import("console.zig");
 const color = @import("common/color.zig");
 const mem = @import("common/mem.zig");
-const real = @import("common/real.zig");
 
 const VgaColor = color.VgaColor;
 
 const term = &console.term;
-
-pub const std_options: std.Options = .{
-    .logFn = biosLogFn,
-};
-
-fn biosLogFn(
-    comptime level: std.log.Level,
-    comptime _: @EnumLiteral(),
-    comptime fmt: []const u8,
-    args: anytype,
-) void {
-    term.print(" [");
-
-    switch (level) {
-        .debug => {
-            term.setColor(
-                VgaColor.light_cyan.toArgb(),
-                VgaColor.black.toArgb(),
-            );
-            term.print(" DBUG");
-        },
-        .info => {
-            term.setColor(
-                VgaColor.light_blue.toArgb(),
-                VgaColor.black.toArgb(),
-            );
-            term.print(" INFO");
-        },
-        .warn => {
-            term.setColor(
-                VgaColor.light_magenta.toArgb(),
-                VgaColor.black.toArgb(),
-            );
-            term.print(" WARN");
-        },
-        .err => {
-            term.setColor(
-                VgaColor.light_red.toArgb(),
-                VgaColor.black.toArgb(),
-            );
-            term.print("ERROR");
-        },
-    }
-
-    term.setColor(
-        VgaColor.light_gray.toArgb(),
-        VgaColor.black.toArgb(),
-    );
-    term.print("]: ");
-    term.print(fmt, args);
-    term.printChar('\n');
-}
 
 pub const panic = std.debug.FullPanic(panicFn);
 fn panicFn(msg: []const u8, _: ?usize) noreturn {
@@ -85,8 +31,6 @@ fn panicFn(msg: []const u8, _: ?usize) noreturn {
 
     unreachable;
 }
-
-fn init() !void {}
 
 export fn _start() linksection(".text.entry") callconv(.naked) noreturn {
     asm volatile (
