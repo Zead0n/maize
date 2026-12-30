@@ -57,17 +57,18 @@ export fn _start() linksection(".text.entry") callconv(.naked) noreturn {
     );
 }
 
-const REQUIRED_FEATURES: u32 =
-    @backingInt(cpu.Feature.fpu) |
-    @backingInt(cpu.Feature.pse) |
-    @backingInt(cpu.Feature.pge) |
-    @backingInt(cpu.Feature.fxsr);
+const REQUIRED_FEATURES: cpu.Features = .{
+    .fpu = true,
+    .pse = true,
+    .pge = true,
+    .fxsr = true,
+};
 
 fn secondStage(drive: u8) noreturn {
     _ = drive;
     a20.enable() catch @panic("Enabling A20 failed.");
 
-    if (cpu.cpuid() & REQUIRED_FEATURES != REQUIRED_FEATURES)
+    if (!REQUIRED_FEATURES.check())
         @panic("Missing necessary CPU features.");
 
     term.clear();
