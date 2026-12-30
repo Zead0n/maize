@@ -51,8 +51,8 @@ export fn _start() linksection(".text.entry") callconv(.naked) noreturn {
         \\    mov %%ax, %%ss
         \\    jmp %[stage2:a]
         :
-        : [code_32] "i" (comptime gdt.descriptorSegment(.Code32)),
-          [data_32] "i" (comptime gdt.descriptorSegment(.Data32)),
+        : [code_32] "i" (gdt.CODE_32_SEG),
+          [data_32] "i" (gdt.DATA_32_SEG),
           [stage2] "X" (&secondStage),
     );
 }

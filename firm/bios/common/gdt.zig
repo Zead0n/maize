@@ -40,14 +40,7 @@ comptime {
     );
 }
 
-pub const Gdt = enum(u32) {
-    Null,
-    Code32,
-    Data32,
-    Code16,
-    Data16,
-};
-
-pub fn descriptorSegment(gdt: Gdt) u32 {
-    return @as(u32, @backingInt(gdt) * 0x8);
-}
+pub const CODE_32_SEG: u32 = 0x8;
+pub const DATA_32_SEG: u32 = 0x10;
+pub const CODE_16_SEG: u32 = 0x18;
+pub const DATA_16_SEG: u32 = 0x20;
