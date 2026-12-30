@@ -1,3 +1,4 @@
+const builtin = @import("builtin");
 const std = @import("std");
 const core = @import("core");
 const a20 = @import("common/a20.zig");
@@ -6,6 +7,7 @@ const gdt = @import("common/gdt.zig");
 const console = @import("console.zig");
 const color = @import("common/color.zig");
 const mem = @import("common/mem.zig");
+const memory = @import("memory.zig");
 
 const VgaColor = color.VgaColor;
 
@@ -67,16 +69,15 @@ const REQUIRED_FEATURES: cpu.Features = .{
 fn secondStage(drive: u8) noreturn {
     _ = drive;
     a20.enable() catch @panic("Enabling A20 failed.");
-
-    if (!REQUIRED_FEATURES.check())
-        @panic("Missing necessary CPU features.");
+    if (!REQUIRED_FEATURES.check()) @panic("Missing necessary CPU features.");
 
     term.clear();
 
-    const mm = mem.detectMemory() catch |err| @panic(@errorName(err));
-    for (mm) |area| {
-        term.printf("0x{X} | 0x{X}\n", .{ area.base, area.length });
-    }
+    var fba_allocator = memory.initializeAllocator();
+    core.start(.{
+        .allocator = fba_allocator.allocator(),
+        .term = term,
+    });
 
     @panic("Entry 2");
 }
