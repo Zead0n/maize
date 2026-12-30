@@ -19,24 +19,21 @@ const MemoryType = enum(u32) {
     Bad = 5,
 };
 
-const SmapEntry = packed struct {
+pub const MemoryMapEntry = packed struct {
     base: u64,
     length: u64,
     type: MemoryType,
     acpi: u32,
 };
 
-pub fn detectMemory() SmapError![]SmapEntry {
-    var entries: [MAX_E820_ENTRIES]SmapEntry = undefined;
+pub fn detectMemory() SmapError![]MemoryMapEntry {
+    var entries: [MAX_E820_ENTRIES]MemoryMapEntry = undefined;
     var entries_count: usize = 0;
 
     var count_id: u32 = 0;
 
     for (0..MAX_E820_ENTRIES) |i| {
-        var entry: SmapEntry = undefined;
-
-        // var signature: u32 = undefined;
-        // var entry_size: u32 = undefined;
+        var entry: MemoryMapEntry = undefined;
 
         var thunk = real.Frame{
             .eax = 0xe820,
@@ -51,17 +48,6 @@ pub fn detectMemory() SmapError![]SmapEntry {
         const signature = thunk.eax;
         const entry_size = thunk.ecx;
         count_id = thunk.ebx;
-
-        // asm volatile ("int $0x15"
-        //     : [signature] "={eax}" (signature),
-        //       [ret_id] "={ebx}" (count_id),
-        //       [ret_size] "={ecx}" (entry_size),
-        //     : [func] "{eax}" (0xe820),
-        //       [id] "{ebx}" (count_id),
-        //       [size] "{ecx}" (24),
-        //       [magic] "{edx}" (MAGIC_SMAP),
-        //       [buffer] "{edi}" (&entry),
-        // );
 
         if (@as(u8, @truncate(signature >> 8)) == 0x86)
             return error.Unsupported;
