@@ -38,7 +38,7 @@ pub fn detectMemory() SmapError![]SmapEntry {
         // var signature: u32 = undefined;
         // var entry_size: u32 = undefined;
 
-        var thunk = real.Thunk{
+        var thunk = real.Frame{
             .eax = 0xe820,
             .ebx = count_id,
             .ecx = 24,

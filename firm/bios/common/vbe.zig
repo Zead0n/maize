@@ -54,7 +54,7 @@ const Resolution = struct { x: u16, y: u16 };
 
 fn getVbeBlockInfo() !VbeBlockInfo {
     var vbe_info: VbeBlockInfo = undefined;
-    var vbe_thunk: real.Thunk = .{
+    var vbe_thunk: real.Frame = .{
         .eax = 0x4f00,
         .edi = sys.memOffset(&vbe_info),
         .es = sys.memSegment(&vbe_info),
@@ -70,7 +70,7 @@ fn getVbeBlockInfo() !VbeBlockInfo {
 pub fn getVbeModeInfo(mode: u32) !VbeModeInfo {
     var mode_info: VbeModeInfo = undefined;
 
-    var mode_thunk = real.Thunk{
+    var mode_thunk = real.Frame{
         .eax = 0x4f01,
         .ecx = mode,
         .edi = sys.memOffset(&mode_info),
@@ -86,7 +86,7 @@ pub fn getVbeModeInfo(mode: u32) !VbeModeInfo {
 }
 
 pub fn setVbeMode(mode: u16) !void {
-    var set_vbe_thunk = real.Thunk{
+    var set_vbe_thunk = real.Frame{
         .eax = 0x4f02,
         .ebx = (mode | 0x4000),
     };
@@ -96,7 +96,7 @@ pub fn setVbeMode(mode: u16) !void {
 }
 
 fn getCurrentMode() !u16 {
-    var current_vbe_thunk = real.Thunk{ .eax = 0x4f03 };
+    var current_vbe_thunk = real.Frame{ .eax = 0x4f03 };
     current_vbe_thunk = current_vbe_thunk.int(0x10);
     if (@as(u16, @truncate(current_vbe_thunk.eax)) != 0x004f)
         return error.CurrentMode;
@@ -107,7 +107,7 @@ fn getCurrentMode() !u16 {
 fn getBestResolution() !Resolution {
     var edid: [128]u8 = undefined;
 
-    var resolution_thunk = real.Thunk{
+    var resolution_thunk = real.Frame{
         .eax = 0x4f15,
         .ebx = 0x01,
         .edi = sys.memOffset(&edid),
@@ -125,7 +125,7 @@ fn getBestResolution() !Resolution {
 }
 
 pub fn initVbe() !u16 {
-    var current_vbe_thunk = real.Thunk{ .eax = 0x4f03 };
+    var current_vbe_thunk = real.Frame{ .eax = 0x4f03 };
     current_vbe_thunk = current_vbe_thunk.int(0x10);
     if (@as(u16, @truncate(current_vbe_thunk.eax)) != 0x004f)
         return error.CurrentMode;

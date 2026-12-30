@@ -2,7 +2,7 @@
 
 extern fn realInt(thunk: usize, int: u8) void;
 
-pub const Thunk = packed struct {
+pub const Frame = packed struct {
     eax: u32 = 0,
     ebx: u32 = 0,
     ecx: u32 = 0,
