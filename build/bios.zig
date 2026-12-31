@@ -28,7 +28,7 @@ pub fn buildBiosStages(b: *std.Build, arch: arch_util.Architecture) BiosStages {
 
     const stage1_mod = b.createModule(.{
         .target = b.resolveTargetQuery(stage1_query),
-        .optimize = .ReleaseSmall,
+        .optimize = .small,
         .root_source_file = bios_dir.path(b, "stage1.zig"),
     });
     stage1_mod.addAssemblyFile(bios_dir.path(b, "asm/entry.S"));
@@ -41,13 +41,13 @@ pub fn buildBiosStages(b: *std.Build, arch: arch_util.Architecture) BiosStages {
 
     const core_mod = b.createModule(.{
         .target = b.resolveTargetQuery(arch.getTargetQuery(.none)),
-        .optimize = .ReleaseSmall,
+        .optimize = .small,
         .root_source_file = b.path("core/root.zig"),
     });
 
     const stage2_mod = b.createModule(.{
         .target = b.resolveTargetQuery(arch.getTargetQuery(.none)),
-        .optimize = .ReleaseSmall,
+        .optimize = .small,
         .root_source_file = bios_dir.path(b, "stage2.zig"),
     });
     stage2_mod.addAssemblyFile(bios_dir.path(b, "asm/real.S"));
